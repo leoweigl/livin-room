@@ -1,47 +1,44 @@
 package dev.weigl.livinroom.model;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.*;
 
-public abstract class MediaItem<G extends Genre, P extends Person> {
-    @Getter
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@EqualsAndHashCode(of = "id")
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class MediaItem<G extends Genre, P extends Person> implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Getter
+    @Column(nullable = false)
+    @Size(min = 2, max = 80)
     private String title;
 
-    @Getter
+    @Size(min = 2, max = 200)
     private String description;
 
+    @ManyToMany
     private Set<G> genres = new LinkedHashSet<>();
+
+    @ManyToMany
     private List<P> creators = new ArrayList<>();
 
-    @Getter
-    @Setter
     private LocalDate releaseDate;
 
     public MediaItem(String title) {
-        setTitle(title);
-    }
-
-    public final void setTitle(String title) {
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title cannot be null or empty");
-        }
-
-        this.title = title.strip();
-    }
-
-    public final void setDescription(String description) {
-        if (description == null || !description.isBlank()) {
-            this.description = description;
-            return;
-        }
-
-        throw new IllegalArgumentException("description cannot be empty");
+        this.title = title;
     }
 
     public final void addGenres(Collection<G> genres) {
@@ -64,13 +61,5 @@ public abstract class MediaItem<G extends Genre, P extends Person> {
         }
 
         return creator;
-    }
-
-    public final Set<G> getGenres() {
-        return Collections.unmodifiableSet(genres);
-    }
-
-    public final List<P> getCreators() {
-        return Collections.unmodifiableList(creators);
     }
 }

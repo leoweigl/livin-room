@@ -1,37 +1,32 @@
 package dev.weigl.livinroom.model;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+import java.io.Serializable;
 import java.util.Locale;
 import java.util.Objects;
 
+@Entity
 @Getter
-public abstract class Genre {
+@Setter
+@NoArgsConstructor
+@EqualsAndHashCode(of = "id")
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Genre implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    @NotNull
     private String name;
 
     public Genre(String name) {
         setName(name);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == this) return true;
-        if (!(o instanceof Genre genre)) return false;
-
-        return name.equalsIgnoreCase(genre.name)
-                && Objects.equals(o.getClass(), this.getClass());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(name.toLowerCase(Locale.ROOT));
-    }
-
-    public final void setName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("name cannot be null or empty");
-        }
-
-        this.name = name;
     }
 }
